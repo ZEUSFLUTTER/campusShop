@@ -11,9 +11,7 @@ class CheckModerator
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check() || !auth()->user()->isModerator()) {
-            return response()->json([
-                'error' => 'Accès réservé aux modérateurs.'
-            ], 403);
+            return redirect()->route('dashboard')->with('error', 'Vous n\'avez pas les droits de modération.');
         }
 
         return $next($request);

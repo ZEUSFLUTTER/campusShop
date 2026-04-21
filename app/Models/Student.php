@@ -18,6 +18,8 @@ class Student extends Model
         'last_name',
         'email',
         'filiere',
+        'school',
+        'lpi',
     ];
 
     /**

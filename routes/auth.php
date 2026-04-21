@@ -12,10 +12,19 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
+    Route::get('access-request', [\App\Http\Controllers\Auth\AccessRequestController::class, 'create'])
+        ->name('access-request');
+    Route::post('access-request', [\App\Http\Controllers\Auth\AccessRequestController::class, 'store']);
+
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store']);
+
+    Route::get('register-moderator', [RegisteredUserController::class, 'createModerator'])
+        ->name('register.moderator');
+
+    Route::post('register-moderator', [RegisteredUserController::class, 'storeModerator']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

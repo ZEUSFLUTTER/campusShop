@@ -18,6 +18,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array<int, string>
      */
     protected $fillable = [
+    'name',
     'matricule',
     'first_name',
     'last_name',
@@ -25,7 +26,9 @@ class User extends Authenticatable implements MustVerifyEmail
     'email',
     'password',
     'role',
+    'school',
     'filiere',
+    'lpi',
     'preferences',
     'is_active',
     'banned_until',
@@ -54,33 +57,60 @@ class User extends Authenticatable implements MustVerifyEmail
             'preferences' => 'array',
             'is_active' => 'boolean',
             'banned_until' => 'datetime',
-            'email_verified_at' => 'datetime',
+            'role' => \App\Enums\UserRole::class,
         ];
     }
 
-    public function student()
-{
-    return $this->belongsTo(Student::class, 'matricule', 'matricule');
-}
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
 
- /**
-     * Vérifie si utilisateur actif
-     */
+    public function student()
+    {
+        return $this->belongsTo(Student::class, 'matricule', 'matricule');
+    }
+
+    public function listings()
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    public function buyConversations()
+    {
+        return $this->hasMany(Conversation::class, 'buyer_id');
+    }
+
+    public function sellConversations()
+    {
+        return $this->hasMany(Conversation::class, 'seller_id');
+    }
+
+    public function favorites()
+    {
+        return $this->belongsToMany(Listing::class, 'favorites')
+                    ->withTimestamps();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
     public function isActive(): bool
     {
-        return $this->is_active;
+        return $this->is_active && !$this->isBanned();
     }
 
-    /**
-     * Vérifie si modérateur
-     */
     public function isModerator(): bool
     {
-        return $this->role === 'moderateur';
+        return $this->role === \App\Enums\UserRole::MODERATEUR;
     }
 
-public function isBanned()
-{
-    return $this->banned_until && now()->lessThan($this->banned_until);
-}
+    public function isBanned(): bool
+    {
+        return $this->banned_until && now()->lessThan($this->banned_until);
+    }
 }
